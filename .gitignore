@@ -224,3 +224,9 @@ data/raw/*.json
 data/processed/team_matches.csv
 data/processed/players_api.csv
 data/players/centrebacks_api.csv
+
+# prediction system (derived or large artifacts)
+data/processed/matches_all.csv
+data/processed/features*.csv
+data/processed/features*.parquet
+models/*.joblib

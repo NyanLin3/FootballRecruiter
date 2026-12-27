@@ -1,0 +1,48 @@
+# Settings for the match prediction system. Phase 0 defaults: later phases tune them
+# (on early seasons only). Nothing here refers to a specific team.
+
+league:
+  code: E0                         # football-data.co.uk Premier League files
+  name: Premier League
+
+history:
+  first_season_start_year: 2005    # 2005/06; Phase 1 moves this later if shot columns are incomplete
+  min_shot_coverage: 0.95          # share of matches with shots and shots on target for a season to count
+  raw_dir: data/raw
+  processed_dir: data/processed
+
+features:
+  windows: [5, 10]                 # last N league matches
+  min_matches_for_window: 3        # fewer than this: shrink toward the league average (Phase 3)
+  elo:
+    k: 20
+    home_advantage: 60
+    new_team_rating: 1500
+    season_carryover: 0.75
+  xg:
+    display_only: true             # shown for context, never a model feature
+    use_as_feature: false
+
+models:
+  variants:
+    no_odds:   {use_odds: false}
+    with_odds: {use_odds: true}
+  odds:
+    feature_columns: [B365H, B365D, B365A]      # earlier (pre-closing) prices; confirm in notes.txt
+    benchmark_columns: [B365CH, B365CD, B365CA] # closing prices: benchmark only, never a feature
+
+evaluation:
+  scheme: walk_forward_by_season
+  test_seasons: 5
+  final_holdout_seasons: 1
+  metrics: [log_loss, rps, brier, accuracy]
+  bootstrap_samples: 1000
+  random_seed: 42
+
+fixtures:
+  primary: football_data_weekly    # only if Premier League coverage is confirmed in Phase 1
+  fallback: football_data_org
+
+paths:
+  models_dir: models
+  reports_dir: reports
